@@ -98,6 +98,18 @@ export class AuthService {
 		allowUnauthenticated,
 	}: CreateAuthMiddlewareOptions) {
 		return async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+			// Check if user management is disabled
+			const isUserManagementDisabled = this.globalConfig.userManagement.disabled;
+
+			if (isUserManagementDisabled) {
+				const { OwnershipService } = await import('@/services/ownership.service');
+				const { Container } = await import('@n8n/di');
+				const defaultOwner = await Container.get(OwnershipService).getInstanceOwner();
+				req.user = defaultOwner;
+				req.authInfo = { usedMfa: false };
+				return next();
+			}
+
 			const token = req.cookies[AUTH_COOKIE_NAME];
 
 			if (token) {

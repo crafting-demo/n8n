@@ -83,7 +83,7 @@ export async function initializeCore() {
 
 	versionsStore.initialize(settingsStore.settings.versionNotifications);
 
-	if (!settingsStore.isPreviewMode) {
+	if (!settingsStore.isPreviewMode || settingsStore.userManagement.disabled) {
 		await usersStore.initialize();
 	}
 

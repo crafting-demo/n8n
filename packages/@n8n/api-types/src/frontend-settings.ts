@@ -30,6 +30,7 @@ export interface IUserManagementSettings {
 	showSetupOnFirstLoad?: boolean;
 	smtpSetup: boolean;
 	authenticationMethod: AuthenticationMethod;
+	disabled?: boolean;
 }
 
 export interface IEnterpriseSettings {

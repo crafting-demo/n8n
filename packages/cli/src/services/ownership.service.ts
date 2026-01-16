@@ -189,6 +189,7 @@ export class OwnershipService {
 	async getInstanceOwner() {
 		return await this.userRepository.findOneOrFail({
 			where: { role: { slug: GLOBAL_OWNER_ROLE.slug } },
+			relations: ['role', 'role.scopes'],
 		});
 	}
 
@@ -250,5 +251,46 @@ export class OwnershipService {
 		// #endregion
 
 		return shellUser;
+	}
+
+	async ensureDefaultOwnerExists(): Promise<User> {
+		const hasOwner = await this.hasInstanceOwner();
+
+		if (hasOwner) {
+			return await this.getInstanceOwner();
+		}
+
+		let defaultOwner = await this.userRepository.findOne({
+			where: { role: { slug: GLOBAL_OWNER_ROLE.slug } },
+			relations: ['role', 'role.scopes'],
+		});
+
+		if (!defaultOwner) {
+			const { user } = await this.userRepository.createUserWithProject({
+				email: process.env.SANDBOX_OWNER_EMAIL ?? 'owner@n8n.local',
+				firstName: 'Default',
+				lastName: 'Owner',
+				role: GLOBAL_OWNER_ROLE,
+			});
+			this.logger.info('Created default owner user for disabled user management mode');
+			// Reload with full relations
+			defaultOwner = await this.userRepository.findOneOrFail({
+				where: { id: user.id },
+				relations: ['role', 'role.scopes'],
+			});
+		}
+
+		// Ensure the user is "active" so hasInstanceOwner() returns true
+		if (!defaultOwner.lastActiveAt) {
+			defaultOwner.lastActiveAt = new Date();
+			await this.userRepository.save(defaultOwner);
+			// Reload with relations after save
+			defaultOwner = await this.userRepository.findOneOrFail({
+				where: { id: defaultOwner.id },
+				relations: ['role', 'role.scopes'],
+			});
+		}
+
+		return defaultOwner;
 	}
 }

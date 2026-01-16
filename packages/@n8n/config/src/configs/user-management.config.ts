@@ -124,6 +124,14 @@ export class UserManagementConfig {
 	@Env('N8N_USER_MANAGEMENT_JWT_REFRESH_TIMEOUT_HOURS')
 	jwtRefreshTimeoutHours: number = 0;
 
+	/**
+	 * Disable user management entirely, auto-create a default owner user.
+	 * WARNING: This is insecure and should only be used for local development
+	 * or in trusted network environments.
+	 */
+	@Env('N8N_USER_MANAGEMENT_DISABLED')
+	disabled: boolean = true;
+
 	sanitize() {
 		if (this.jwtRefreshTimeoutHours >= this.jwtSessionDurationHours) {
 			console.warn(INVALID_JWT_REFRESH_TIMEOUT_WARNING);

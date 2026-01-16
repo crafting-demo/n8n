@@ -38,7 +38,8 @@ export function useSettingsItems() {
 				icon: 'user-round',
 				label: i18n.baseText('settings.users'),
 				position: 'top',
-				available: canUserAccessRouteByName(VIEWS.USERS_SETTINGS),
+				available:
+				!settingsStore.userManagement.disabled && canUserAccessRouteByName(VIEWS.USERS_SETTINGS),
 				route: { to: { name: VIEWS.USERS_SETTINGS } },
 			},
 			{

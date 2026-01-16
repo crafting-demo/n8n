@@ -969,12 +969,24 @@ router.beforeEach(async (to: RouteLocationNormalized, from, next) => {
 		// Pass undefined for first param to use default
 		await initializeAuthenticatedFeatures(undefined, to.name as string);
 
-		/**
-		 * Redirect to setup page. User should be redirected to this only once
-		 */
+	const settingsStore = useSettingsStore();
 
-		const settingsStore = useSettingsStore();
-		if (settingsStore.showSetupPage) {
+	/**
+	 * Skip auth if user management is disabled
+	 */
+
+	if (settingsStore.userManagement.disabled) {
+		if (to.name === VIEWS.SETUP || to.name === VIEWS.SIGNIN) {
+			return next({ name: VIEWS.HOMEPAGE });
+		}
+		return next();
+	}
+
+	/**
+	 * Redirect to setup page. User should be redirected to this only once
+	 */
+
+	if (settingsStore.showSetupPage) {
 			if (to.name === VIEWS.SETUP) {
 				return next();
 			}

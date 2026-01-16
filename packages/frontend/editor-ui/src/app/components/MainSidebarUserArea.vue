@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { VIEWS } from '@/app/constants';
 import { useUsersStore } from '@/features/settings/users/users.store';
+import { useSettingsStore } from '@/app/stores/settings.store';
 import {
 	type IMenuItem,
 	N8nAvatar,
@@ -10,7 +11,7 @@ import {
 	N8nText,
 } from '@n8n/design-system';
 import { useI18n } from '@n8n/i18n';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 defineProps<{ fullyExpanded: boolean; isCollapsed: boolean }>();
@@ -18,6 +19,9 @@ defineProps<{ fullyExpanded: boolean; isCollapsed: boolean }>();
 const i18n = useI18n();
 const router = useRouter();
 const usersStore = useUsersStore();
+const settingsStore = useSettingsStore();
+
+const isUserManagementDisabled = computed(() => settingsStore.userManagement.disabled);
 
 const userMenuItems = ref<IMenuItem[]>([
 	{
@@ -51,7 +55,7 @@ const onUserActionToggle = (action: string) => {
 </script>
 
 <template>
-	<div ref="user" :class="$style.userArea">
+	<div v-if="!isUserManagementDisabled" ref="user" :class="$style.userArea">
 		<N8nPopover side="right" align="end" :side-offset="16">
 			<template #content>
 				<div :class="$style.popover">

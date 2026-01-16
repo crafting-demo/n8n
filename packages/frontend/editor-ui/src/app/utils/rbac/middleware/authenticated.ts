@@ -2,6 +2,7 @@ import type { RouterMiddleware } from '@/app/types/router';
 import { VIEWS } from '@/app/constants';
 import type { AuthenticatedPermissionOptions } from '@/app/types/rbac';
 import { isAuthenticated, shouldEnableMfa } from '@/app/utils/rbac/checks';
+import { useSettingsStore } from '@/app/stores/settings.store';
 
 export const authenticatedMiddleware: RouterMiddleware<AuthenticatedPermissionOptions> = async (
 	to,
@@ -9,6 +10,11 @@ export const authenticatedMiddleware: RouterMiddleware<AuthenticatedPermissionOp
 	next,
 	options,
 ) => {
+	const settingsStore = useSettingsStore();
+	if (settingsStore.userManagement.disabled) {
+		return next();
+	}
+
 	// ensure that we are removing the already existing redirect query parameter
 	// to avoid infinite redirect loops
 	const url = new URL(window.location.href);

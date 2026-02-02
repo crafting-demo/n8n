@@ -411,6 +411,7 @@
     ],
     "nodes": [
       "dist/nodes/ActionNetwork/ActionNetwork.node.js",
+      "dist/nodes/Crafting/Crafting.node.js",
       "dist/nodes/ActiveCampaign/ActiveCampaign.node.js",
       "dist/nodes/ActiveCampaign/ActiveCampaignTrigger.node.js",
       "dist/nodes/AcuityScheduling/AcuitySchedulingTrigger.node.js",

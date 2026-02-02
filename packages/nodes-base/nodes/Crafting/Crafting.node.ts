@@ -66,7 +66,7 @@ export class Crafting implements INodeType {
 		displayName: 'Crafting',
 		name: 'crafting',
 		icon: 'fa:cubes',
-		iconColor: '#4C8BF5',
+		iconColor: 'light-blue',
 		group: ['output'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
